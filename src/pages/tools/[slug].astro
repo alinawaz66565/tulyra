@@ -36,7 +36,7 @@ const descs: Record<string,string> = {
   'scientific-calculator': 'Scientific calculator with trigonometric, logarithmic and power functions.',
 };
 ---
-<Layout title={titles[slug]} description={descs[slug]} canonical={`https://tulyra.example.com/tools/${slug}`} schema={{'@context':'https://schema.org','@type':'WebApplication',name:tool.name,description:descs[slug],applicationCategory:'EducationalApplication',offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}}}>
+<Layout title={titles[slug]} description={descs[slug]} canonical={`https://tulyra.hn3872767.workers.dev/tools/${slug}`} schema={{'@context':'https://schema.org','@type':'WebApplication',name:tool.name,description:descs[slug],applicationCategory:'EducationalApplication',offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}}}>
   <AdSlot slot="toolTop" />
   <section class="section container">
     <h1>{tool.name}</h1>
