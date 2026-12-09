@@ -1,0 +1,260 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { tools } from '../../data/tools';
+import AdSlot from '../../components/AdSlot.astro';
+
+export function getStaticPaths() {
+  return tools.map(t => ({ params: { slug: t.slug } }));
+}
+
+const { slug } = Astro.params;
+const tool = tools.find(t => t.slug === slug)!;
+const others = tools.filter(t => t.slug !== slug).slice(0,6);
+
+const titles: Record<string,string> = {
+  'gpa-calculator': 'GPA Calculator - Free Online Grade Point Average Tool',
+  'cgpa-calculator': 'CGPA Calculator - Cumulative GPA for Students',
+  'percentage-calculator': 'Percentage Calculator - Percent, Increase & Decrease',
+  'attendance-calculator': 'Attendance Calculator - Check Your Attendance %',
+  'word-counter': 'Word Counter - Count Words, Sentences & Paragraphs',
+  'character-counter': 'Character Counter - Letters With & Without Spaces',
+  'age-calculator': 'Age Calculator - Exact Age From Date of Birth',
+  'average-calculator': 'Average Calculator - Mean, Median & Mode',
+  'grade-calculator': 'Grade Calculator - Score to Letter Grade',
+  'scientific-calculator': 'Scientific Calculator - Trig, Log & Powers',
+};
+const descs: Record<string,string> = {
+  'gpa-calculator': 'Free GPA calculator. Enter courses, credits and grades to compute your grade point average instantly.',
+  'cgpa-calculator': 'Free CGPA calculator. Combine semester GPAs and credits into cumulative GPA.',
+  'percentage-calculator': 'Calculate percentages, percent increase/decrease and percentage differences instantly.',
+  'attendance-calculator': 'Check attendance percentage and how many classes you can miss.',
+  'word-counter': 'Count words, characters, sentences and paragraphs in your text.',
+  'character-counter': 'Count characters with and without spaces in real time.',
+  'age-calculator': 'Calculate your exact age in years, months and days.',
+  'average-calculator': 'Compute mean, median and mode of a list of numbers.',
+  'grade-calculator': 'Convert percentage scores to letter grades instantly.',
+  'scientific-calculator': 'Scientific calculator with trigonometric, logarithmic and power functions.',
+};
+---
+<Layout title={titles[slug]} description={descs[slug]} canonical={`https://tulyra.example.com/tools/${slug}`} schema={{'@context':'https://schema.org','@type':'WebApplication',name:tool.name,description:descs[slug],applicationCategory:'EducationalApplication',offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}}}>
+  <AdSlot slot="toolTop" />
+  <section class="section container">
+    <h1>{tool.name}</h1>
+    <p style="color:var(--muted)">{tool.description}</p>
+
+    {slug === 'gpa-calculator' && (
+      <div class="calc" id="calc">
+        <div id="rows"></div>
+        <button class="btn" id="addRow" type="button" style="margin-top:10px">+ Add Course</button>
+        <button class="btn" id="calcBtn" type="button" style="margin-left:8px;background:#0f2744">Calculate</button>
+        <div class="result" id="res">GPA: -</div>
+      </div>
+    )}
+    {slug === 'cgpa-calculator' && (
+      <div class="calc">
+        <div id="rows"></div>
+        <button class="btn" id="addRow" type="button" style="margin-top:10px">+ Add Semester</button>
+        <button class="btn" id="calcBtn" type="button" style="margin-left:8px;background:#0f2744">Calculate</button>
+        <div class="result" id="res">CGPA: -</div>
+      </div>
+    )}
+    {slug === 'percentage-calculator' && (
+      <div class="calc">
+        <label>What is X% of Y?</label>
+        <input id="p1x" type="number" placeholder="X" /><input id="p1y" type="number" placeholder="Y" style="margin-top:6px" />
+        <button class="btn" id="p1btn" style="margin-top:8px">Calculate</button>
+        <div class="result" id="p1res">Result: -</div>
+        <label style="margin-top:16px">Percentage increase/decrease from A to B</label>
+        <input id="p2a" type="number" placeholder="A" /><input id="p2b" type="number" placeholder="B" style="margin-top:6px" />
+        <button class="btn" id="p2btn" style="margin-top:8px">Calculate</button>
+        <div class="result" id="p2res">Change: -</div>
+      </div>
+    )}
+    {slug === 'attendance-calculator' && (
+      <div class="calc">
+        <label>Total classes</label><input id="attTotal" type="number" />
+        <label>Attended classes</label><input id="attAttended" type="number" />
+        <label>Required attendance %</label><input id="attReq" type="number" value="75" />
+        <button class="btn" id="attBtn" style="margin-top:10px">Calculate</button>
+        <div class="result" id="attRes">-</div>
+      </div>
+    )}
+    {slug === 'word-counter' && (
+      <div class="calc" style="max-width:700px">
+        <textarea id="wcText" rows="8" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px" placeholder="Type or paste text..."></textarea>
+        <div class="result" id="wcRes">Words: 0 | Characters: 0 | Sentences: 0 | Paragraphs: 0</div>
+      </div>
+    )}
+    {slug === 'character-counter' && (
+      <div class="calc" style="max-width:700px">
+        <textarea id="ccText" rows="8" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px" placeholder="Type or paste text..."></textarea>
+        <div class="result" id="ccRes">With spaces: 0 | Without spaces: 0</div>
+      </div>
+    )}
+    {slug === 'age-calculator' && (
+      <div class="calc">
+        <label>Date of birth</label><input id="ageDob" type="date" />
+        <button class="btn" id="ageBtn" style="margin-top:10px">Calculate</button>
+        <div class="result" id="ageRes">-</div>
+      </div>
+    )}
+    {slug === 'average-calculator' && (
+      <div class="calc">
+        <label>Numbers (comma separated)</label><input id="avgNums" type="text" placeholder="1,2,3,4" />
+        <button class="btn" id="avgBtn" style="margin-top:10px">Calculate</button>
+        <div class="result" id="avgRes">-</div>
+      </div>
+    )}
+    {slug === 'grade-calculator' && (
+      <div class="calc">
+        <label>Score (out of 100)</label><input id="gradeScore" type="number" />
+        <button class="btn" id="gradeBtn" style="margin-top:10px">Calculate</button>
+        <div class="result" id="gradeRes">-</div>
+      </div>
+    )}
+    {slug === 'scientific-calculator' && (
+      <div class="calc" style="max-width:420px">
+        <input id="sciExpr" type="text" placeholder="e.g. sin(30)+2^3" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px" />
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px">
+          {['7','8','9','/','4','5','6','*','1','2','3','-','0','.','+','='].map(b=>(<button class="btn sciBtn" data-v={b} style="padding:10px">{b}</button>))}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px">
+          {['sin','cos','tan','log','sqrt','^','(',')','C'].map(b=>(<button class="btn sciBtn" data-v={b} style="padding:10px;background:#0f2744">{b}</button>))}
+        </div>
+        <div class="result" id="sciRes">0</div>
+      </div>
+    )}
+
+    <AdSlot slot="toolBottom" />
+
+    <div class="content">
+      <h2>About this tool</h2>
+      <p>{tool.description} Tulyra provides this free tool for students worldwide with no signup required. Enter your values above and get instant results.</p>
+      <h2>How to use</h2>
+      <p>Fill in the inputs and click calculate. Results update instantly and can be used for your studies, assignments and planning.</p>
+    </div>
+
+    <div class="section">
+      <h2>Related Tools</h2>
+      <div class="grid">
+        {others.map(o => (
+          <a class="card" href={`/tools/${o.slug}`}>
+            <h3>{o.icon} {o.name}</h3>
+            <p>{o.description}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+  (function(){
+    const slug = '{slug}';
+    if (slug === 'gpa-calculator' || slug === 'cgpa-calculator') {
+      const rows = document.getElementById('rows');
+      const isCgpa = slug === 'cgpa-calculator';
+      function addRow() {
+        const div = document.createElement('div');
+        div.style.display='flex'; div.style.gap='6px'; div.style.marginTop='6px';
+        div.innerHTML = isCgpa
+          ? '<input placeholder="Semester GPA" type="number" step="0.01" class="gpa" style="flex:1;padding:8px;border:1px solid #e2e8f0;border-radius:8px" /><input placeholder="Credits" type="number" class="cred" style="flex:1;padding:8px;border:1px solid #e2e8f0;border-radius:8px" />'
+          : '<input placeholder="Course" class="name" style="flex:1;padding:8px;border:1px solid #e2e8f0;border-radius:8px" /><input placeholder="Credits" type="number" class="cred" style="flex:1;padding:8px;border:1px solid #e2e8f0;border-radius:8px" /><input placeholder="Grade (0-4)" type="number" step="0.01" class="grade" style="flex:1;padding:8px;border:1px solid #e2e8f0;border-radius:8px" />';
+        rows.appendChild(div);
+      }
+      document.getElementById('addRow').addEventListener('click', addRow);
+      for (let i=0;i<3;i++) addRow();
+      document.getElementById('calcBtn').addEventListener('click', () => {
+        const creds = [...document.querySelectorAll('.cred')].map(i=>parseFloat(i.value)||0);
+        if (isCgpa) {
+          const gpas = [...document.querySelectorAll('.gpa')].map(i=>parseFloat(i.value)||0);
+          let num=0,den=0;
+          gpas.forEach((g,i)=>{num+=g*creds[i];den+=creds[i];});
+          document.getElementById('res').textContent = 'CGPA: ' + (den? (num/den).toFixed(2) : '0.00');
+        } else {
+          const grades = [...document.querySelectorAll('.grade')].map(i=>parseFloat(i.value)||0);
+          let num=0,den=0;
+          grades.forEach((g,i)=>{num+=g*creds[i];den+=creds[i];});
+          document.getElementById('res').textContent = 'GPA: ' + (den? (num/den).toFixed(2) : '0.00');
+        }
+      });
+    }
+    if (slug === 'percentage-calculator') {
+      document.getElementById('p1btn').addEventListener('click', () => {
+        const x=parseFloat(document.getElementById('p1x').value), y=parseFloat(document.getElementById('p1y').value);
+        document.getElementById('p1res').textContent = 'Result: ' + (x/100*y);
+      });
+      document.getElementById('p2btn').addEventListener('click', () => {
+        const a=parseFloat(document.getElementById('p2a').value), b=parseFloat(document.getElementById('p2b').value);
+        const change = a? ((b-a)/a*100) : 0;
+        document.getElementById('p2res').textContent = 'Change: ' + change.toFixed(2) + '%';
+      });
+    }
+    if (slug === 'attendance-calculator') {
+      document.getElementById('attBtn').addEventListener('click', () => {
+        const t=parseFloat(document.getElementById('attTotal').value), a=parseFloat(document.getElementById('attAttended').value), r=parseFloat(document.getElementById('attReq').value);
+        const pct = t? a/t*100 : 0;
+        const needed = Math.ceil(r/100*t - a);
+        document.getElementById('attRes').textContent = 'Attendance: ' + pct.toFixed(2) + '% | Classes to attend to reach requirement: ' + (needed>0?needed:0);
+      });
+    }
+    if (slug === 'word-counter') {
+      const el=document.getElementById('wcText');
+      function upd(){ const t=el.value; const words=t.trim()? t.trim().split(/\s+/).length:0; const chars=t.length; const sents=t.split(/[.!?]+/).filter(x=>x.trim()).length; const paras=t.split(/\n\n+/).filter(x=>x.trim()).length; document.getElementById('wcRes').textContent='Words: '+words+' | Characters: '+chars+' | Sentences: '+sents+' | Paragraphs: '+(paras||0); }
+      el.addEventListener('input',upd); upd();
+    }
+    if (slug === 'character-counter') {
+      const el=document.getElementById('ccText');
+      function upd(){ const t=el.value; document.getElementById('ccRes').textContent='With spaces: '+t.length+' | Without spaces: '+t.replace(/\s/g,'').length; }
+      el.addEventListener('input',upd); upd();
+    }
+    if (slug === 'age-calculator') {
+      document.getElementById('ageBtn').addEventListener('click', () => {
+        const dob=new Date(document.getElementById('ageDob').value);
+        const now=new Date();
+        let y=now.getFullYear()-dob.getFullYear();
+        let m=now.getMonth()-dob.getMonth();
+        let d=now.getDate()-dob.getDate();
+        if(d<0){m--;d+=new Date(now.getFullYear(),now.getMonth(),0).getDate();}
+        if(m<0){y--;m+=12;}
+        document.getElementById('ageRes').textContent = y+' years, '+m+' months, '+d+' days';
+      });
+    }
+    if (slug === 'average-calculator') {
+      document.getElementById('avgBtn').addEventListener('click', () => {
+        const nums=document.getElementById('avgNums').value.split(',').map(x=>parseFloat(x.trim())).filter(x=>!isNaN(x));
+        const mean=nums.reduce((a,b)=>a+b,0)/nums.length;
+        const sorted=[...nums].sort((a,b)=>a-b);
+        const mid=Math.floor(sorted.length/2);
+        const median=sorted.length%2?sorted[mid]:(sorted[mid-1]+sorted[mid])/2;
+        const freq={}; nums.forEach(n=>freq[n]=(freq[n]||0)+1);
+        let mode=nums[0],max=0; for(const k in freq){if(freq[k]>max){max=freq[k];mode=k;}}
+        document.getElementById('avgRes').textContent='Mean: '+mean.toFixed(2)+' | Median: '+median+' | Mode: '+mode;
+      });
+    }
+    if (slug === 'grade-calculator') {
+      document.getElementById('gradeBtn').addEventListener('click', () => {
+        const s=parseFloat(document.getElementById('gradeScore').value);
+        let g='F';
+        if(s>=90)g='A';else if(s>=80)g='B';else if(s>=70)g='C';else if(s>=60)g='D';
+        document.getElementById('gradeRes').textContent='Grade: '+g;
+      });
+    }
+    if (slug === 'scientific-calculator') {
+      const input=document.getElementById('sciExpr');
+      const res=document.getElementById('sciRes');
+      document.querySelectorAll('.sciBtn').forEach(b=>{
+        b.addEventListener('click',()=>{
+          const v=b.getAttribute('data-v');
+          if(v==='='){
+            try {
+              let e=input.value.replace(/sin\(/g,'_sin(').replace(/cos\(/g,'_cos(').replace(/tan\(/g,'_tan(').replace(/log\(/g,'Math.log10(').replace(/sqrt\(/g,'Math.sqrt(').replace(/\^/g,'**');
+              res.textContent=eval('const _sin=x=>Math.sin(x*Math.PI/180);const _cos=x=>Math.cos(x*Math.PI/180);const _tan=x=>Math.tan(x*Math.PI/180);'+e);
+            } catch(e){ res.textContent='Error'; }
+          } else if(v==='C'){ input.value=''; res.textContent='0'; }
+          else { input.value += v; }
+        });
+      });
+    }
+  })();
+  </script>
+</Layout>

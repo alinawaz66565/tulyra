@@ -1,0 +1,151 @@
+---
+import AdSlot from '../components/AdSlot.astro';
+interface Props {
+  title: string;
+  description: string;
+  canonical?: string;
+  ogImage?: string;
+  type?: string;
+  schema?: any;
+}
+const { title, description, canonical, ogImage = '/og.png', type = 'website', schema } = Astro.props;
+const url = canonical || Astro.url.href;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="/" class="logo">
+          <svg class="logo-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          Tul<span class="logo-accent">Yra</span>
+        </a>
+        <nav class="nav" id="mainNav">
+          <a href="/">Home</a>
+          <a href="/tools">All Tools</a>
+          <a href="/tools#categories">Categories</a>
+          <a href="/about">About</a>
+          <a href="/contact">Contact</a>
+        </nav>
+        <button class="hamburger" id="hamburger" aria-label="Menu">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </header>
+    <div class="layout-with-ads">
+      <aside class="side-ad side-ad-left"><AdSlot slot="leftSidebar" /></aside>
+      <main>
+        <slot />
+      </main>
+      <aside class="side-ad side-ad-right"><AdSlot slot="rightSidebar" /></aside>
+    </div>
+    <script is:inline>
+      const hb=document.getElementById('hamburger');
+      const nav=document.getElementById('mainNav');
+      if(hb&&nav) hb.addEventListener('click',()=>nav.classList.toggle('open'));
+    </script>
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div>
+          <a href="/" class="logo" style="color:var(--navy)">Tul<span class="logo-accent">Yra</span></a>
+          <p style="margin-top:8px;font-size:0.9rem">Free Online Tools for Everyone. Fast. Private. No signup.</p>
+        </div>
+        <div>
+          <h4>Product</h4>
+          <a href="/tools">All Tools</a>
+          <a href="/tools#categories">Categories</a>
+        </div>
+        <div>
+          <h4>Company</h4>
+          <a href="/about">About</a>
+          <a href="/contact">Contact</a>
+        </div>
+        <div>
+          <h4>Legal</h4>
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/terms">Terms</a>
+        </div>
+      </div>
+      <div class="container" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);text-align:center;font-size:0.85rem">
+        &copy; 2026 Tulyra. All rights reserved.
+      </div>
+    </footer>
+  </body>
+</html>
+<style is:global>
+  :root { --navy:#0f2744; --blue:#2563eb; --light:#dbeafe; --bg:#ffffff; --text:#0f172a; --muted:#64748b; --border:#e2e8f0; --radius:12px; }
+  * { box-sizing: border-box; }
+  html,body { margin:0; padding:0; font-family: system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; color:var(--text); background:var(--bg); }
+  a { color:var(--blue); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  .container { max-width:1100px; margin:0 auto; padding:0 20px; }
+  .site-header { background:var(--navy); color:#fff; position:sticky; top:0; z-index:10; box-shadow:0 2px 8px rgba(0,0,0,.15); }
+  .header-inner { display:flex; align-items:center; justify-content:space-between; height:64px; position:relative; }
+  .logo { color:#fff; font-size:1.6rem; font-weight:700; display:flex; align-items:center; gap:8px; }
+  .logo-icon { stroke:#60a5fa; }
+  .logo-accent { color:#60a5fa; }
+  .nav { display:flex; align-items:center; }
+  .nav a { color:#e2e8f0; margin-left:18px; font-size:0.95rem; }
+  .nav a:hover { color:#fff; text-decoration:none; }
+  .hamburger { display:none; background:none; border:none; color:#fff; cursor:pointer; }
+  @media (max-width:768px) {
+    .hamburger { display:block; }
+    .nav { display:none; position:absolute; top:64px; left:0; right:0; background:var(--navy); flex-direction:column; padding:12px 20px; box-shadow:0 4px 12px rgba(0,0,0,.2); }
+    .nav.open { display:flex; }
+    .nav a { margin:8px 0; }
+  }
+  .layout-with-ads { display:grid; grid-template-columns:160px 1fr 160px; gap:24px; max-width:1400px; margin:0 auto; align-items:start; }
+  .side-ad { position:sticky; top:80px; }
+  .side-ad-left,.side-ad-right { width:160px; }
+  @media (max-width:1024px) { .layout-with-ads { grid-template-columns:1fr; } .side-ad { display:none; } }
+  .site-footer { background:#f1f5f9; padding:40px 0 20px; margin-top:60px; color:var(--muted); }
+  .footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:24px; }
+  .footer-grid h4 { color:var(--navy); margin:0 0 8px; }
+  .footer-grid a { display:block; margin:4px 0; color:var(--muted); font-size:0.9rem; }
+  .footer-grid a:hover { color:var(--blue); text-decoration:none; }
+  @media (max-width:768px) { .footer-grid { grid-template-columns:1fr 1fr; } }
+  .hero { text-align:center; padding:70px 20px 40px; }
+  .hero h1 { font-size:2.6rem; margin:0 0 12px; color:var(--navy); }
+  .hero p { color:var(--muted); font-size:1.1rem; margin:0 0 24px; }
+  .search-bar { max-width:520px; margin:0 auto; display:flex; gap:8px; }
+  .search-bar input { flex:1; padding:12px 16px; border:1px solid var(--border); border-radius:var(--radius); font-size:1rem; }
+  .section { padding:40px 0; }
+  .section h2 { color:var(--navy); margin-bottom:20px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px; }
+  .card { background:#fff; border:1px solid var(--border); border-radius:var(--radius); padding:20px; transition:transform 200ms ease,box-shadow 200ms ease,border-color 200ms ease,background-color 200ms ease; cursor:pointer; }
+  .card:hover,.card:focus-visible { transform:translateY(-4px); border-color:#2563EB; background-color:#EFF6FF; box-shadow:0 8px 20px rgba(37,99,235,.18); text-decoration:none; }
+  .card:focus-visible { outline:2px solid #2563EB; outline-offset:2px; }
+  .tool-card .icon-bg { transition:background 200ms ease; }
+  .tool-card:hover .icon-bg,.tool-card:focus-visible .icon-bg { background:linear-gradient(135deg,#bfdbfe,#ddd6fe); }
+  .card h3 { margin:0 0 6px; color:var(--navy); font-size:1.05rem; }
+  .card p { margin:0; color:var(--muted); font-size:0.9rem; }
+  .btn { display:inline-block; background:var(--blue); color:#fff; padding:10px 18px; border-radius:var(--radius); border:none; cursor:pointer; font-size:1rem; }
+  .btn:hover { background:#1d4ed8; text-decoration:none; }
+  input,select,textarea { font:inherit; }
+  .calc { max-width:520px; margin:0 auto; }
+  .calc label { display:block; margin:12px 0 4px; font-weight:600; font-size:0.9rem; }
+  .calc input,.calc select { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; }
+  .result { margin-top:16px; padding:14px; background:var(--light); border-radius:8px; font-weight:700; color:var(--navy); }
+  .content { max-width:760px; margin:40px auto; line-height:1.7; }
+  .content h2 { color:var(--navy); margin-top:24px; }
+  .faq { max-width:760px; margin:20px auto; }
+  .faq details { border:1px solid var(--border); border-radius:8px; padding:12px 16px; margin-bottom:10px; }
+  .faq summary { font-weight:600; cursor:pointer; }
+  @media (max-width:640px) { .hero h1 { font-size:1.9rem; } .nav a { margin-left:10px; font-size:0.85rem; } }
+</style>

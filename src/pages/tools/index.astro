@@ -1,0 +1,28 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { tools } from '../../data/tools';
+---
+<Layout title="All Tools - Tulyra" description="Browse all free online tools on Tulyra." canonical="https://tulyra.example.com/tools">
+  <section class="section container">
+    <h1>All Tools</h1>
+    <div class="search-bar" style="margin-bottom:20px">
+      <input id="search" type="text" placeholder="Search tools..." />
+    </div>
+    <div class="grid" id="toolGrid">
+      {tools.map(t => (
+        <a class="card tool-card" href={`/tools/${t.slug}`} data-name={t.name.toLowerCase()}>
+          <h3>{t.icon} {t.name}</h3>
+          <p>{t.description}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+  <script is:inline>
+    const input=document.getElementById('search');
+    const cards=document.querySelectorAll('.tool-card');
+    input.addEventListener('input',()=>{
+      const q=input.value.toLowerCase();
+      cards.forEach(c=>{ c.style.display = c.dataset.name.includes(q)?'':'none'; });
+    });
+  </script>
+</Layout>

@@ -1,0 +1,27 @@
+---
+import { ads, isDev } from '../config/ads';
+
+interface Props {
+  slot: keyof typeof ads;
+  class?: string;
+}
+const { slot, class: className = '' } = Astro.props;
+const cfg = ads[slot];
+const hasCode = !!cfg.code.trim();
+---
+{cfg.enabled && (
+  <div class={`ad-slot ${className}`} id={cfg.id} data-ad-slot={slot}>
+    <span class="ad-label">Advertisement</span>
+    {hasCode ? (
+      <div class="ad-code" set:html={cfg.code} />
+    ) : isDev ? (
+      <div class="ad-placeholder">Ad slot: {slot} (paste code in src/config/ads.ts)</div>
+    ) : null}
+  </div>
+)}
+<style>
+  .ad-slot { margin:16px 0; text-align:center; }
+  .ad-label { display:block; font-size:0.7rem; color:#94a3b8; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px; }
+  .ad-placeholder { border:1px dashed #cbd5e1; padding:24px; color:#94a3b8; font-size:0.85rem; border-radius:8px; background:#f8fafc; }
+  .ad-code { min-height:90px; }
+</style>
