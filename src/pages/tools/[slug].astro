@@ -147,9 +147,10 @@ const descs: Record<string,string> = {
     </div>
   </section>
 
+  <div id="slug-marker" data-slug={slug} style="display:none"></div>
   <script is:inline>
   (function(){
-    const slug = '{slug}';
+    const slug = document.getElementById('slug-marker')?.dataset?.slug ?? '';
     if (slug === 'gpa-calculator' || slug === 'cgpa-calculator') {
       const rows = document.getElementById('rows');
       const isCgpa = slug === 'cgpa-calculator';
@@ -168,33 +169,40 @@ const descs: Record<string,string> = {
         if (isCgpa) {
           const gpas = [...document.querySelectorAll('.gpa')].map(i=>parseFloat(i.value)||0);
           let num=0,den=0;
-          gpas.forEach((g,i)=>{num+=g*creds[i];den+=creds[i];});
-          document.getElementById('res').textContent = 'CGPA: ' + (den? (num/den).toFixed(2) : '0.00');
+          let valid=true;
+          gpas.forEach((g,i)=>{ if(g<0||g>4||creds[i]<=0) valid=false; num+=g*creds[i];den+=creds[i];});
+          if(!valid||den===0){ document.getElementById('res').textContent = 'Error: Enter GPA 0-4 and credits > 0'; return; }
+          document.getElementById('res').textContent = 'CGPA: ' + (num/den).toFixed(2);
         } else {
           const grades = [...document.querySelectorAll('.grade')].map(i=>parseFloat(i.value)||0);
           let num=0,den=0;
-          grades.forEach((g,i)=>{num+=g*creds[i];den+=creds[i];});
-          document.getElementById('res').textContent = 'GPA: ' + (den? (num/den).toFixed(2) : '0.00');
+          let valid=true;
+          grades.forEach((g,i)=>{ if(g<0||g>4||creds[i]<=0) valid=false; num+=g*creds[i];den+=creds[i];});
+          if(!valid||den===0){ document.getElementById('res').textContent = 'Error: Enter grade 0-4 and credits > 0'; return; }
+          document.getElementById('res').textContent = 'GPA: ' + (num/den).toFixed(2);
         }
       });
     }
     if (slug === 'percentage-calculator') {
       document.getElementById('p1btn').addEventListener('click', () => {
         const x=parseFloat(document.getElementById('p1x').value), y=parseFloat(document.getElementById('p1y').value);
+        if(isNaN(x)||isNaN(y)){ document.getElementById('p1res').textContent = 'Error: Enter valid numbers'; return; }
         document.getElementById('p1res').textContent = 'Result: ' + (x/100*y);
       });
       document.getElementById('p2btn').addEventListener('click', () => {
         const a=parseFloat(document.getElementById('p2a').value), b=parseFloat(document.getElementById('p2b').value);
-        const change = a? ((b-a)/a*100) : 0;
+        if(isNaN(a)||isNaN(b)||a===0){ document.getElementById('p2res').textContent = 'Error: Enter valid numbers (A≠0)'; return; }
+        const change = ((b-a)/a*100);
         document.getElementById('p2res').textContent = 'Change: ' + change.toFixed(2) + '%';
       });
     }
     if (slug === 'attendance-calculator') {
       document.getElementById('attBtn').addEventListener('click', () => {
         const t=parseFloat(document.getElementById('attTotal').value), a=parseFloat(document.getElementById('attAttended').value), r=parseFloat(document.getElementById('attReq').value);
-        const pct = t? a/t*100 : 0;
-        const needed = Math.ceil(r/100*t - a);
-        document.getElementById('attRes').textContent = 'Attendance: ' + pct.toFixed(2) + '% | Classes to attend to reach requirement: ' + (needed>0?needed:0);
+        if(isNaN(t)||isNaN(a)||isNaN(r)||t<=0||a<0||r<0||r>100){ document.getElementById('attRes').textContent = 'Error: Total > 0, attended ≥ 0, required 0-100'; return; }
+        const pct = a/t*100;
+        const needed = Math.max(0,Math.ceil(r/100*t - a));
+        document.getElementById('attRes').textContent = 'Attendance: ' + pct.toFixed(2) + '% | Classes to attend to reach requirement: ' + needed;
       });
     }
     if (slug === 'word-counter') {
@@ -209,8 +217,11 @@ const descs: Record<string,string> = {
     }
     if (slug === 'age-calculator') {
       document.getElementById('ageBtn').addEventListener('click', () => {
-        const dob=new Date(document.getElementById('ageDob').value);
+        const dobStr=document.getElementById('ageDob').value;
+        if(!dobStr){ document.getElementById('ageRes').textContent = 'Error: Select a date of birth'; return; }
+        const dob=new Date(dobStr+'T00:00:00');
         const now=new Date();
+        if(dob>now){ document.getElementById('ageRes').textContent = 'Error: Date of birth cannot be in the future'; return; }
         let y=now.getFullYear()-dob.getFullYear();
         let m=now.getMonth()-dob.getMonth();
         let d=now.getDate()-dob.getDate();
@@ -222,18 +233,21 @@ const descs: Record<string,string> = {
     if (slug === 'average-calculator') {
       document.getElementById('avgBtn').addEventListener('click', () => {
         const nums=document.getElementById('avgNums').value.split(',').map(x=>parseFloat(x.trim())).filter(x=>!isNaN(x));
+        if(nums.length===0){ document.getElementById('avgRes').textContent = 'Error: Enter at least one number'; return; }
         const mean=nums.reduce((a,b)=>a+b,0)/nums.length;
         const sorted=[...nums].sort((a,b)=>a-b);
         const mid=Math.floor(sorted.length/2);
         const median=sorted.length%2?sorted[mid]:(sorted[mid-1]+sorted[mid])/2;
         const freq={}; nums.forEach(n=>freq[n]=(freq[n]||0)+1);
-        let mode=nums[0],max=0; for(const k in freq){if(freq[k]>max){max=freq[k];mode=k;}}
-        document.getElementById('avgRes').textContent='Mean: '+mean.toFixed(2)+' | Median: '+median+' | Mode: '+mode;
+        let mode=nums[0],maxFreq=1; let hasMode=false;
+        for(const k in freq){ if(freq[k]>maxFreq){maxFreq=freq[k];mode=k;hasMode=true;} }
+        document.getElementById('avgRes').textContent='Mean: '+mean.toFixed(2)+' | Median: '+median+' | Mode: '+(hasMode?mode:'None');
       });
     }
     if (slug === 'grade-calculator') {
       document.getElementById('gradeBtn').addEventListener('click', () => {
         const s=parseFloat(document.getElementById('gradeScore').value);
+        if(isNaN(s)||s<0||s>100){ document.getElementById('gradeRes').textContent = 'Error: Enter score 0-100'; return; }
         let g='F';
         if(s>=90)g='A';else if(s>=80)g='B';else if(s>=70)g='C';else if(s>=60)g='D';
         document.getElementById('gradeRes').textContent='Grade: '+g;
@@ -247,9 +261,12 @@ const descs: Record<string,string> = {
           const v=b.getAttribute('data-v');
           if(v==='='){
             try {
+              if(input.value.trim()===''){ res.textContent='Error: Enter an expression'; return; }
               let e=input.value.replace(/sin\(/g,'_sin(').replace(/cos\(/g,'_cos(').replace(/tan\(/g,'_tan(').replace(/log\(/g,'Math.log10(').replace(/sqrt\(/g,'Math.sqrt(').replace(/\^/g,'**');
-              res.textContent=eval('const _sin=x=>Math.sin(x*Math.PI/180);const _cos=x=>Math.cos(x*Math.PI/180);const _tan=x=>Math.tan(x*Math.PI/180);'+e);
-            } catch(e){ res.textContent='Error'; }
+              const result=eval('const _sin=x=>Math.sin(x*Math.PI/180);const _cos=x=>Math.cos(x*Math.PI/180);const _tan=x=>Math.tan(x*Math.PI/180);'+e);
+              if(!isFinite(result)){ res.textContent='Error'; return; }
+              res.textContent=result;
+            } catch(e){ res.textContent='Error'; return; }
           } else if(v==='C'){ input.value=''; res.textContent='0'; }
           else { input.value += v; }
         });
