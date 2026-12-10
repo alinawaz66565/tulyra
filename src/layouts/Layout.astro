@@ -67,17 +67,17 @@ const url = canonical || Astro.url.href;
           <p style="margin-top:8px;font-size:0.9rem">Free Online Tools for Everyone. Fast. Private. No signup.</p>
         </div>
         <div>
-          <h4>Product</h4>
+          <h3>Product</h3>
           <a href="/tools">All Tools</a>
           <a href="/tools#categories">Categories</a>
         </div>
         <div>
-          <h4>Company</h4>
+          <h3>Company</h3>
           <a href="/about">About</a>
           <a href="/contact">Contact</a>
         </div>
         <div>
-          <h4>Legal</h4>
+          <h3>Legal</h3>
           <a href="/privacy">Privacy Policy</a>
           <a href="/terms">Terms</a>
         </div>
@@ -100,7 +100,12 @@ const url = canonical || Astro.url.href;
   .logo { color:#fff; font-size:1.6rem; font-weight:700; display:flex; align-items:center; gap:8px; }
   .logo-icon { stroke:#60a5fa; }
   .logo-accent { color:#60a5fa; }
-  .nav { display:flex; align-items:center; }
+  .site-footer .logo-accent { color:#2563eb; }
+  .site-footer { background:#f1f5f9; padding:40px 0 20px; margin-top:60px; color:#475569; }
+  .site-footer .footer-grid a { color:#475569; font-size:0.9rem; display:block; padding:8px 0; min-height:44px; }
+  .site-footer .footer-grid a:hover { color:#2563eb; text-decoration:none; }
+  .site-footer .footer-grid h4 { color:#0f2744; margin:0 0 8px; }
+  .site-footer .copyright { color:#475569; font-size:0.85rem; text-align:center; margin-top:20px; padding-top:16px; border-top:1px solid #e2e8f0; }  .nav { display:flex; align-items:center; }
   .nav a { color:#e2e8f0; margin-left:18px; font-size:0.95rem; }
   .nav a:hover { color:#fff; text-decoration:none; }
   .hamburger { display:none; background:none; border:none; color:#fff; cursor:pointer; }
@@ -127,7 +132,7 @@ const url = canonical || Astro.url.href;
   }
   .site-footer { background:#f1f5f9; padding:40px 0 20px; margin-top:60px; color:var(--muted); }
   .footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:24px; }
-  .footer-grid h4 { color:var(--navy); margin:0 0 8px; }
+  .footer-grid h3 { color:var(--navy); margin:0 0 8px; font-size:1rem; }
   .footer-grid a { display:block; margin:4px 0; color:var(--muted); font-size:0.9rem; }
   .footer-grid a:hover { color:var(--blue); text-decoration:none; }
   @media (max-width:768px) { .footer-grid { grid-template-columns:1fr 1fr; } }
