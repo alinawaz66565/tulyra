@@ -105,9 +105,6 @@ import AdSlot from '../components/AdSlot.astro';
       const q=input.value.toLowerCase();
       cards.forEach(c=>{ c.style.display = c.dataset.name.includes(q)?'':'none'; });
     });
-    const hb=document.getElementById('hamburger');
-    const nav=document.getElementById('mainNav');
-    if(hb&&nav) hb.addEventListener('click',()=>nav.classList.toggle('open'));
   </script>
 </Layout>
 <style is:global>
