@@ -114,6 +114,17 @@ const url = canonical || Astro.url.href;
   .side-ad { position:sticky; top:80px; }
   .side-ad-left,.side-ad-right { width:160px; }
   @media (max-width:1024px) { .layout-with-ads { grid-template-columns:1fr; } .side-ad { display:none; } }
+  .visually-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
   .site-footer { background:#f1f5f9; padding:40px 0 20px; margin-top:60px; color:var(--muted); }
   .footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:24px; }
   .footer-grid h4 { color:var(--navy); margin:0 0 8px; }

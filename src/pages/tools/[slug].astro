@@ -60,10 +60,11 @@ const descs: Record<string,string> = {
     )}
     {slug === 'percentage-calculator' && (
       <div class="calc">
-        <label>What is X% of Y?</label>
+        <label for="p1x" class="visually-hidden">What is X% of Y?</label>
         <input id="p1x" type="number" placeholder="X" /><input id="p1y" type="number" placeholder="Y" style="margin-top:6px" />
         <button class="btn" id="p1btn" style="margin-top:8px">Calculate</button>
         <div class="result" id="p1res">Result: -</div>
+        <label for="p2a" class="visually-hidden">Percentage increase/decrease from A to B</label>
         <label style="margin-top:16px">Percentage increase/decrease from A to B</label>
         <input id="p2a" type="number" placeholder="A" /><input id="p2b" type="number" placeholder="B" style="margin-top:6px" />
         <button class="btn" id="p2btn" style="margin-top:8px">Calculate</button>
@@ -116,10 +117,10 @@ const descs: Record<string,string> = {
       <div class="calc" style="max-width:420px">
         <input id="sciExpr" type="text" placeholder="e.g. sin(30)+2^3" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px" />
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px">
-          {['7','8','9','/','4','5','6','*','1','2','3','-','0','.','+','='].map(b=>(<button class="btn sciBtn" data-v={b} style="padding:10px">{b}</button>))}
+          {['7','8','9','/','4','5','6','*','1','2','3','-','0','.','+','='].map(b=>(<button class="btn sciBtn" data-v={b} aria-label={b} style="padding:10px">{b}</button>))}
         </div>
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px">
-          {['sin','cos','tan','log','sqrt','^','(',')','C'].map(b=>(<button class="btn sciBtn" data-v={b} style="padding:10px;background:#0f2744">{b}</button>))}
+          {['sin','cos','tan','log','sqrt','^','(',')','C'].map(b=>(<button class="btn sciBtn" data-v={b} aria-label={b} style="padding:10px;background:#0f2744">{b}</button>))}
         </div>
         <div class="result" id="sciRes">0</div>
       </div>

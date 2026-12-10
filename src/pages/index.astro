@@ -10,7 +10,8 @@ import AdSlot from '../components/AdSlot.astro';
         <h1>Tools for Smarter Living</h1>
         <p>Your all-in-one destination for free online tools.</p>
         <div class="search-bar">
-          <input id="search" type="text" placeholder="Search tools..." />
+        <label for="search" class="visually-hidden">Search tools</label>
+        <input id="search" type="text" placeholder="Search tools..." />
         </div>
         <div class="benefits">
           <span class="chip">100% Free</span>
@@ -159,4 +160,15 @@ import AdSlot from '../components/AdSlot.astro';
   .fb-inner h2 { margin:0 0 8px; }
   @media (max-width:1024px) { .layout-with-ads { grid-template-columns:1fr; } .side-ad { display:none; } }
   @media (max-width:768px) { .hero h1 { font-size:2rem; } .footer-grid { grid-template-columns:1fr 1fr; } }
+  .visually-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
 </style>
